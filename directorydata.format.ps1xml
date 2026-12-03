@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Configuration>
+  <Controls>
+    <!-- Header control for object metadata table -->
+    <Control>
+      <Name>ADObjectMetadataHeader</Name>
+      <CustomControl>
+        <CustomEntries>
+          <CustomEntry>
+            <CustomItem>
+              <Frame>
+                <!--<LeftIndent>4</LeftIndent>-->
+                <CustomItem>
+                  <Text>Identity    : </Text>
+                  <ExpressionBinding>
+                    <ScriptBlock>
+                      if ($_.Identity -notlike "CN=*" -and $_.Name) {
+                          "{0} ({1})" -f $_.Identity, $_.Name
+                      } else {
+                          $_.Identity
+                      }
+                    </ScriptBlock>
+                  </ExpressionBinding>
+                  <NewLine/>
+                </CustomItem>
+              </Frame>
+              <Frame>
+                <!--<LeftIndent>4</LeftIndent>-->
+                <CustomItem>
+                  <Text>ObjectClass : </Text>
+                  <ExpressionBinding>
+                    <PropertyName>ObjectClass</PropertyName>
+                  </ExpressionBinding>
+                </CustomItem>
+              </Frame>
+            </CustomItem>
+          </CustomEntry>
+        </CustomEntries>
+      </CustomControl>
+    </Control>
+
+    <!-- Header control for group membership metadata table -->
+    <Control>
+      <Name>ADGroupMemberMetadataHeader</Name>
+      <CustomControl>
+        <CustomEntries>
+          <CustomEntry>
+            <CustomItem>
+              <Frame>
+                <!--<LeftIndent>4</LeftIndent>-->
+                <CustomItem>
+                  <Text>Group: </Text>
+                  <ExpressionBinding>
+                    <PropertyName>Identity</PropertyName>
+                  </ExpressionBinding>
+                </CustomItem>
+              </Frame>
+            </CustomItem>
+          </CustomEntry>
+        </CustomEntries>
+      </CustomControl>
+    </Control>
+  </Controls>
+
+  <ViewDefinitions>
+    <!-- Table view for AD object metadata -->
+    <View>
+      <Name>ADObjectMetadataTable</Name>
+      <ViewSelectedBy>
+        <TypeName>ADObjectMetadata</TypeName>
+      </ViewSelectedBy>
+      <GroupBy>
+        <CustomControlName>ADObjectMetadataHeader</CustomControlName>
+        <PropertyName>Identity</PropertyName>
+      </GroupBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader>
+            <Label>Attribute</Label>
+            <!-- <Width>30</Width>-->
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Version</Label>
+            <Alignment>Right</Alignment>
+            <!--<Width>6</Width>-->
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Timestamp</Label>
+            <!--<Width>20</Width>-->
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Origin</Label>
+            <!--<Width>20</Width>-->
+          </TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem>
+                <PropertyName>Attribute</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>Version</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>Timestamp</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <!--<PropertyName>Origin</PropertyName>-->
+                <ScriptBlock>$_.Origin.SubString(0, $_.Origin.IndexOf("."))</ScriptBlock>
+              </TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+
+    <!-- List view for AD object metadata -->
+    <!-- TODO: if needed... -->
+    <!--<View>
+      <Name>ADObjectMetadataList</Name>
+      <ViewSelectedBy>
+        <TypeName>ADObjectMetadata</TypeName>
+      </ViewSelectedBy>
+      <ListControl>
+        <ListEntries>
+          <ListEntry>
+            <ListItems>
+              <ListItem>
+                <Label></Label>
+                <PropertyName></PropertyName>
+                <ScriptBlock></ScriptBlock>
+              </ListItem>
+            </ListItems>
+          </ListEntry>
+        </ListEntries>
+      </ListControl>
+    </View>-->
+
+    <!-- Table view for group membership metadata -->
+    <View>
+      <Name>ADGroupMemberMetadataTable</Name>
+      <ViewSelectedBy>
+        <TypeName>ADGroupMemberMetadata</TypeName>
+      </ViewSelectedBy>
+      <GroupBy>
+        <CustomControlName>ADGroupMemberMetadataHeader</CustomControlName>
+        <PropertyName>Identity</PropertyName>
+      </GroupBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader>
+            <Label>MemberName</Label>
+            <!--<Width>40</Width>-->
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>MemberClass</Label>
+            <!--<Width>12</Width>-->
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>TimeAdded</Label>
+            <!--<Width>20</Width>-->
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>TimeRemoved</Label>
+            <!--<Width>20</Width>-->
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Origin</Label>
+            <!--<Width>15</Width>-->
+          </TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem>
+                <ScriptBlock>
+                  if ($_.MemberClass -eq "user" -and $_.MemberName) {
+                      "{0} ({1})" -f $_.MemberIdentity, $_.MemberName
+                  } elseif ($_.MemberClass -eq "user") {
+                      $_.MemberIdentity
+                  } else {
+                      $_.MemberName
+                  }
+                </ScriptBlock>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>MemberClass</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>TimeAdded</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>TimeRemoved</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <!--<PropertyName>Origin</PropertyName>-->
+                <ScriptBlock>$_.Origin.SubString(0, $_.Origin.IndexOf("."))</ScriptBlock>
+              </TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+
+    <!-- List view for group membership metadata -->
+    <View>
+      <Name>ADGroupMemberMetadataList</Name>
+      <ViewSelectedBy>
+        <TypeName>ADGroupMemberMetadata</TypeName>
+      </ViewSelectedBy>
+      <ListControl>
+        <ListEntries>
+          <ListEntry>
+            <ListItems>
+              <ListItem>
+                <Label>Group</Label>
+                <PropertyName>Identity</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>MemberName</Label>
+                <ScriptBlock>
+                  if ($_.MemberClass -eq "user" -and $_.MemberName) {
+                      "{0} ({1})" -f $_.MemberIdentity, $_.MemberName
+                  } elseif ($_.MemberClass -eq "user") {
+                      $_.MemberIdentity
+                  } else {
+                      $_.MemberName
+                  }
+                </ScriptBlock>
+              </ListItem>
+              <ListItem>
+                <Label>MemberClass</Label>
+                <PropertyName>MemberClass</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>TimeAdded</Label>
+                <PropertyName>TimeAdded</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>TimeRemoved</Label>
+                <PropertyName>TimeRemoved</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>Origin</Label>
+                <!--<PropertyName>Origin</PropertyName>-->
+                <ScriptBlock>$_.Origin.SubString(0, $_.Origin.IndexOf("."))</ScriptBlock>
+              </ListItem>
+            </ListItems>
+          </ListEntry>
+        </ListEntries>
+      </ListControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>
+<!-- vim: set syntax=xml expandtab tabstop=2 shiftwidth=2 softtabstop=2: -->
